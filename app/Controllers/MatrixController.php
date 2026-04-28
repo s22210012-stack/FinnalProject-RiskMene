@@ -88,32 +88,41 @@ class MatrixController extends BaseController
     }
 
     public function saveAssetVulnerability()
-{
-    $matrix = $this->request->getPost('matrix');
-    $db = \Config\Database::connect();
-    
-    if (!$matrix) {
-        return redirect()->back()->with('error', 'Data matriks tidak terdeteksi di POST');
-    }
+    {
+        $assets = $this->assetModel->findAll();
+        $vulnerabilities = $this->vulnModel->findAll();
+        $analysisDate = $this->request->getPost('analysis_date') ?: date('Y-m-d');
 
-    foreach ($matrix as $assetId => $vulnerabilities) {
-        foreach ($vulnerabilities as $vulnId => $value) {
-            // Kita pakai Query Builder manual supaya pasti masuk
-            $data = [
-                'asset_id'         => $assetId,
-                'vulnerability_id' => $vulnId,
-                'coefficient'      => $value, // Sesuaikan dengan DB kamu
-                'analysis_date'    => date('Y-m-d'),
-                'created_by'       => 1
-            ];
+        // Delete existing matrix for this date
+        $this->avMatrixModel->where('analysis_date', $analysisDate)->delete();
 
-            // Ini akan mengupdate jika ID sudah ada, atau insert jika belum ada
-            $db->table('asset_vulnerability')->replace($data);
+        // Save new matrix
+        foreach ($assets as $asset) {
+            foreach ($vulnerabilities as $vuln) {
+                $coefficient = $this->request->getPost("coeff_{$asset['id']}_{$vuln['id']}") ?: 0;
+
+                $this->avMatrixModel->insert([
+                    'asset_id' => $asset['id'],
+                    'vulnerability_id' => $vuln['id'],
+                    'coefficient' => $coefficient,
+                    'analysis_date' => $analysisDate,
+                    'created_by' => session()->get('user_id')
+                ]);
+            }
         }
-    }
 
-    return redirect()->back()->with('success', 'Berhasil simpan ke database!');
-}
+        // Log activity
+        $logModel = new \App\Models\LogActivityModel();
+        $logModel->log(
+            session()->get('user_id'),
+            'save_matrix',
+            'Saved Asset-Vulnerability matrix for date: ' . $analysisDate,
+            $this->request->getIPAddress(),
+            $this->request->getUserAgent()->getAgentString()
+        );
+
+        return redirect()->back()->with('success', 'Matriks Aset vs Kerentanan berhasil disimpan');
+    }
 
     public function vulnerabilityThreat()
     {
