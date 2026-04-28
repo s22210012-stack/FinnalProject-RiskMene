@@ -1,0 +1,248 @@
+:root {
+    --main-bg-color: #f9fafb;
+    --main-text-color: #4b5563;
+    --dark-text-color: #111827;
+    --light-text-color: #9ca3af;
+    --brand-primary-color: #4f46e5;
+    --light-bg-color: #f3f4f6;
+    --dark-bg-color: #374151;
+}
+
+body {
+    height: 100%;
+    background: var(--main-bg-color);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    color: var(--main-text-color);
+    font-weight: 400;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    font-weight: 600;
+    font-size: 2rem;
+    color: var(--dark-text-color);
+    margin: 0;
+}
+
+h1.headline {
+    margin-top: 10%;
+    font-size: 2.8rem;
+}
+
+.text-center {
+    text-align: center;
+}
+
+p.lead {
+    font-size: 1.1rem;
+    color: var(--main-text-color);
+}
+
+.container {
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+/* HEADER */
+.header {
+    background: var(--main-bg-color);
+    color: var(--dark-text-color);
+    margin-top: 2.17rem;
+    border-bottom: 1px solid #ebe6e5;
+}
+
+.header .container {
+    padding: 1rem;
+}
+
+.header h1 {
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.header p {
+    font-size: 1rem;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.header a {
+    color: var(--brand-primary-color);
+    margin-left: 2rem;
+    display: none;
+    text-decoration: none;
+}
+
+.header:hover a {
+    display: inline;
+}
+
+/* ENV */
+.environment {
+    background: var(--brand-primary-color);
+    color: #fff;
+    text-align: center;
+    padding: 6px;
+    width: 100%;
+    top: 0;
+    position: fixed;
+    font-size: 0.8rem;
+}
+
+/* SOURCE CODE */
+.source {
+    background: #1f2933;
+    color: #e5e7eb;
+    padding: 0.7em 1em;
+    border-radius: 8px;
+    font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 0.85rem;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.source span.line {
+    line-height: 1.4;
+}
+
+.source span.line .number {
+    color: #6b7280;
+}
+
+.source .line .highlight {
+    display: block;
+    background: #111827;
+    color: #fff;
+}
+
+.source span.highlight .number {
+    color: #fff;
+}
+
+/* TABS */
+.tabs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    margin-bottom: -1px;
+}
+
+.tabs li {
+    display: inline;
+}
+
+.tabs a:link,
+.tabs a:visited {
+    padding: 0 1rem;
+    line-height: 2.5;
+    text-decoration: none;
+    color: var(--dark-text-color);
+    background: var(--light-bg-color);
+    border: 1px solid #e5e7eb;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    display: inline-block;
+    font-size: 0.9rem;
+}
+
+.tabs a:hover {
+    background: #e5e7eb;
+}
+
+.tabs a.active {
+    background: var(--main-bg-color);
+    color: var(--main-text-color);
+}
+
+.tab-content {
+    background: var(--main-bg-color);
+    border: 1px solid #e5e7eb;
+    border-radius: 0 6px 6px 6px;
+}
+
+.content {
+    padding: 1.2rem;
+}
+
+.hide {
+    display: none;
+}
+
+/* ALERT */
+.alert {
+    margin-top: 2rem;
+    text-align: center;
+    line-height: 2.5;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    color: #1e3a8a;
+    font-size: 0.9rem;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.6rem;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+td {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+}
+
+tr:hover td {
+    background: #f9fafb;
+}
+
+td pre {
+    white-space: pre-wrap;
+}
+
+/* TRACE */
+.trace a {
+    color: inherit;
+}
+
+.trace table {
+    width: auto;
+}
+
+.trace tr td:first-child {
+    min-width: 5em;
+    font-weight: bold;
+}
+
+.trace td {
+    background: var(--light-bg-color);
+    padding: 0.5rem 1rem;
+}
+
+.trace td pre {
+    margin: 0;
+}
+
+.args {
+    display: none;
+}
+
+.btn-primary {
+    --bs-btn-bg: #dc3545 !important;
+    --bs-btn-border-color: #dc3545 !important;
+}
+
+.text-primary {
+    color: #dc3545 !important;
+}
+

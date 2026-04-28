@@ -1,0 +1,174 @@
+-- 1. Tabel users (autentikasi)
+CREATE TABLE `users` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `username` VARCHAR(100) NOT NULL,
+    `email` VARCHAR(255) NOT NULL,
+    `password` VARCHAR(255) NOT NULL,
+    `full_name` VARCHAR(255) NOT NULL,
+    `role` ENUM('admin', 'analyst', 'viewer') DEFAULT 'analyst',
+    `last_login` DATETIME DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `username` (`username`),
+    UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 2. Tabel sessions (CI4 built-in, tapi bisa juga custom)
+CREATE TABLE `ci_sessions` (
+    `id` VARCHAR(128) NOT NULL,
+    `ip_address` VARCHAR(45) NOT NULL,
+    `timestamp` INT(10) UNSIGNED NOT NULL DEFAULT 0,
+    `data` TEXT NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ci_sessions_timestamp` (`timestamp`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 3. Tabel aset (assets)
+CREATE TABLE `assets` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `type` ENUM('tangible', 'intangible') NOT NULL,
+    `value` DECIMAL(15,2) NOT NULL,
+    `description` TEXT,
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `assets_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 4. Tabel kerentanan (vulnerabilities)
+CREATE TABLE `vulnerabilities` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `description` TEXT,
+    `category` VARCHAR(100) DEFAULT NULL,
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `vulnerabilities_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 5. Tabel ancaman (threats)
+CREATE TABLE `threats` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `description` TEXT,
+    `category` VARCHAR(100) DEFAULT NULL,
+    `frequency` DECIMAL(10,6) DEFAULT NULL COMMENT 'Frekuensi kejadian per hari',
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `threats_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 6. Tabel kontrol (controls)
+CREATE TABLE `controls` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `description` TEXT,
+    `category` VARCHAR(100) DEFAULT NULL,
+    `cost` DECIMAL(15,2) DEFAULT NULL COMMENT 'Biaya implementasi',
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `controls_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 7. Tabel matriks aset vs kerentanan (asset_vulnerability_matrix)
+CREATE TABLE `asset_vulnerability_matrix` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `asset_id` INT(11) NOT NULL,
+    `vulnerability_id` INT(11) NOT NULL,
+    `coefficient` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '0-3 (0=Tidak Relevan,1=Rendah,2=Sedang,3=Tinggi)',
+    `analysis_date` DATE DEFAULT NULL,
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_asset_vuln` (`asset_id`, `vulnerability_id`, `analysis_date`),
+    KEY `vulnerability_id` (`vulnerability_id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `avm_ibfk_1` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `avm_ibfk_2` FOREIGN KEY (`vulnerability_id`) REFERENCES `vulnerabilities` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `avm_ibfk_3` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 8. Tabel matriks vulnerabilities vs Threats (vulnerability_threat_matrix)
+CREATE TABLE `vulnerability_threat_matrix` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `vulnerability_id` INT(11) NOT NULL,
+    `threat_id` INT(11) NOT NULL,
+    `coefficient` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '0-3 (0=Tidak Relevan,1=Rendah,2=Sedang,3=Tinggi)',
+    `analysis_date` DATE DEFAULT NULL,
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_vuln_threat` (`vulnerability_id`, `threat_id`, `analysis_date`),
+    KEY `threat_id` (`threat_id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `vtm_ibfk_1` FOREIGN KEY (`vulnerability_id`) REFERENCES `vulnerabilities` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `vtm_ibfk_2` FOREIGN KEY (`threat_id`) REFERENCES `threats` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `vtm_ibfk_3` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 9. Tabel matriks ancaman vs kontrol (threat_control_matrix)
+CREATE TABLE `threat_control_matrix` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `threat_id` INT(11) NOT NULL,
+    `control_id` INT(11) NOT NULL,
+    `effectiveness` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '0-3 (0=Tidak Efektif,1=Rendah,2=Sedang,3=Tinggi)',
+    `analysis_date` DATE DEFAULT NULL,
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_threat_control` (`threat_id`, `control_id`, `analysis_date`),
+    KEY `control_id` (`control_id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `tcm_ibfk_1` FOREIGN KEY (`threat_id`) REFERENCES `threats` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `tcm_ibfk_2` FOREIGN KEY (`control_id`) REFERENCES `controls` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `tcm_ibfk_3` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 10. Tabel hasil analisis risiko (risk_analysis_results)
+CREATE TABLE `risk_analysis_results` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `analysis_name` VARCHAR(255) NOT NULL,
+    `analysis_date` DATE NOT NULL,
+    `impact_json` JSON COMMENT 'Hasil impact per vulnerability',
+    `threat_importance_json` JSON COMMENT 'Hasil threat importance',
+    `control_value_json` JSON COMMENT 'Hasil nilai kontrol',
+    `created_by` INT(11) DEFAULT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `created_by` (`created_by`),
+    CONSTRAINT `rar_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 11. Tabel logs aktivitas (activity_logs)
+CREATE TABLE `activity_logs` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `user_id` INT(11) DEFAULT NULL,
+    `action` VARCHAR(255) NOT NULL,
+    `details` TEXT,
+    `ip_address` VARCHAR(45) DEFAULT NULL,
+    `user_agent` TEXT,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `user_id` (`user_id`),
+    CONSTRAINT `logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Insert default user (password: password123)
+INSERT INTO `users` (`username`, `email`, `password`, `full_name`, `role`) VALUES
+('admin', 'admin@riskanalysis.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administrator', 'admin');
